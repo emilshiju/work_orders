@@ -22,8 +22,8 @@ async function main() {
 
   await prisma.workOrder.createMany({
     data: [
-      { title: 'Leaking tap', description: 'Room 101', priority: 'MED', status: 'OPEN', createdById: user.id, assignedToId: manager.id },
-      { title: 'Broken light', description: 'Hallway', priority: 'LOW', status: 'IN_PROGRESS', createdById: manager.id, assignedToId: manager.id }
+      { title: 'Leaking tap', description: 'Room 101', priority: 'low', status: 'pending', createdById: user.id, assignedToId: manager.id },
+      { title: 'Broken light', description: 'Hallway', priority: 'med', status: 'pending', createdById: manager.id, assignedToId: manager.id }
     ]
   });
 

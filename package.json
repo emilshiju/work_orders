@@ -17,6 +17,7 @@
     "next-auth": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "react-hot-toast": "^2.6.0",
     "zod": "^4.1.11"
   },
   "devDependencies": {

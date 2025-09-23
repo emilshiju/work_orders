@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { createOrder } from "@/actions/createOrder";
 import Link from "next/link";
 import { FormState } from "@/types/order_type";
+import { BigLoader } from "@/components/Loader";
+import toast from "react-hot-toast";
 
 
 
@@ -16,14 +18,22 @@ export default function OrderCreateForm() {
   const [state, setState] = useState<FormState>({});
   const [isLoading, setIsLoading] = useState(false);
 
+  
+
   async function handleSubmit(formData: FormData) {
-   
+
     setIsLoading(true);
+
+    try{
+   
+   
     const result = await createOrder(formData)
     
     if (result.success) {
+
+       toast.success("success")
       
-      // Redirect or reset form
+      
       router.push("/orders");
       router.refresh();
     } else {
@@ -32,12 +42,22 @@ export default function OrderCreateForm() {
         fieldErrors: result.fieldErrors,
       });
     }
-    setIsLoading(false);
+    
+
+  }catch(error){
+    console.log(error)
+     toast.success("internal error")
+  }finally{
+setIsLoading(false);
+  }
+
   }
 
    
 
   return (
+    <>
+    {isLoading&&<BigLoader  />}
     <div className="card">
       <h1 className="text-xl font-semibold mb-4">Create New Order</h1>
       
@@ -99,5 +119,6 @@ export default function OrderCreateForm() {
         </div>
       </form>
     </div>
+    </>
   );
 }

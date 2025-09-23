@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getServerSession } from "next-auth";
 import { SignOut } from "@/components/signout";
 import { SessionProviderWrapper } from "@/components/SessionProviderWrapper";
+import ToastProvider from "@/components/ToastProvider";
 
 export const metadata = {
   title: "Pixel Image - Work Orders",
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </header>
 
         <main className="container py-6">{children}</main>
+        <ToastProvider />
         </SessionProviderWrapper>
       </body>
     </html>

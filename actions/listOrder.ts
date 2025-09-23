@@ -43,6 +43,9 @@ export async function filterOrder(params:FilterOrderParams) {
 
     const { search , status , priority , page =1} = params;
 
+    console.log("666666666666666666")
+    console.log(params)
+
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return { success: false, error: "Not authenticated" };
@@ -57,21 +60,20 @@ export async function filterOrder(params:FilterOrderParams) {
   console.log("got all the search values")
   console.log(search)
 
-  const where: any = {
-    AND: [
-      session.user.role === "USER" ? { createdById: session.user.id } : {},
-      search
-        ? {
-            OR: [
-              { title: { contains: search, } },
-              { description: { contains: search } },
-            ],
-          }
-        : {},
-      status ? { status: status } : {},
-      priority ? { priority: priority } : {},
-    ],
-  };
+  const where = {
+  AND: [
+    session.user.role === "USER" ? { createdById: session.user.id } : {},
+    search ? {
+      OR: [
+        { title: { contains: search } },
+        { description: { contains: search } },
+      ]
+    } : {},
+    status ? { status: status } : {},
+    priority ? { priority: priority } : {},
+  ]
+};
+
 
   const orders = await prisma.workOrder.findMany({
     where,

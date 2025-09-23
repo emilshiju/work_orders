@@ -22,8 +22,8 @@ model WorkOrder {
   id           String   @id @default(cuid())
   title        String
   description  String
-  priority     String   @default("MED")
-  status       String   @default("OPEN")
+  priority     String   @default("low")
+  status       String   @default("pending")
   createdById  String
   assignedToId String?
   createdAt    DateTime @default(now())

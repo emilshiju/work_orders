@@ -87,15 +87,15 @@ useEffect(()=>{
       <div className="sm:w-40">
   <select
   value={selectedStatus} 
-        onChange={(e) => setSelectedStatus(e.target.value)} 
+  
+        onChange={(e) => setSelectedPriority(e.target.value)} 
     className="select select-sm w-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-colors"
   >
+    const statusOptions = ["LOW", "MED", "URGENT"];
     <option value="">All Statuses</option>
-    {statusOptions.map((status) => (
-      <option key={status} value={status}>
-        {status}
-      </option>
-    ))}
+    <option value="low">LOW</option>
+    <option value="med">MED</option>
+    <option value="urgent">URGENT</option>
   </select>
 </div>
 
@@ -106,7 +106,7 @@ useEffect(()=>{
         <div className="sm:w-40">
   <select
   value={selectedPriority} 
-          onChange={(e) => setSelectedPriority(e.target.value)}
+          onChange={(e) => setSelectedStatus(e.target.value)}
     className="select select-sm w-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-colors"
   >
     <option value="">All Statuses</option>

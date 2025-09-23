@@ -8,6 +8,10 @@ import { useSession } from "next-auth/react";
 import { updateOrder } from '@/actions/updateOrder';
 import { getAllUser } from '@/actions/userManagement';
 import { UserType } from '@/types/user_type';
+import toast from 'react-hot-toast';
+import SingleDisplaySkeleton from '@/components/SingleDisplaySkeleton';
+import { BigLoader } from '@/components/Loader';
+import { HttpStatus } from '@/types/statusCode';
 
 export default function OrderDetail() {
 
@@ -19,28 +23,13 @@ export default function OrderDetail() {
 
 
     const [isLoading, setIsLoading] = useState(false);
-    const [initialLoading, setInitialLoading] = useState(true);
+    const [initialLoading, setInitialLoading] = useState(false);
+
 
     
 
-  // Dummy data
-  const dummyOrder = {
-    id: 'ORD-12345',
-    title: 'Website Redesign Project',
-    description: 'Complete redesign of company website with modern UI/UX and improved performance.',
-    priority: 'high',
-    status: 'in-progress',
-    assignedTo: 'user2',
-    createdAt: '2024-01-15'
-  };
-
-  const dummyUser = {
-    role: 'manager' // Change to 'user' to test non-manager view
-  };
 
   const [order, setOrder] = useState<OrderType |null>(null);
-  const [editingField, setEditingField] = useState<string | null>(null);
-
 
   const [state, setState] = useState<FormState>({});
 
@@ -61,6 +50,16 @@ export default function OrderDetail() {
   const handleUpdate = (field: "title" | "description" | "priority"|"status"|"assignedToId", value: string) => {
    console.log(field,value)
    console.log(order)
+   setState(prev => ({
+    ...prev,
+    fieldErrors: {
+      ...prev.fieldErrors,
+      [field]: undefined, // remove error for this field
+    },
+    // Optionally clear general error
+    error: prev.error ? undefined : prev.error,
+  }));
+  
     setOrder(prev => prev ? { ...prev, [field]: value } : prev);
     
   };
@@ -84,18 +83,21 @@ export default function OrderDetail() {
       if (!orderId) return;
       
       try {
-        setInitialLoading(true);
+      
         const response = await getOrderById(orderId)
 
         if(response.success&&response.data){
         setOrder(response.data)
         }
+        if(!response.success&&response.error){
+          toast.error(response.error)
+        }
 
       } catch (error) {
         console.error('Error fetching order:', error);
-        // Handle error (show error message, redirect, etc.)
+        toast.error('Error fetching order')
       } finally {
-        setInitialLoading(false);
+        setInitialLoading(true);
       }
     };
 
@@ -115,11 +117,13 @@ export default function OrderDetail() {
     fetchOrder();
   }, [orderId]);
 
-  if(!order){
-    return <></>
+  if(!initialLoading||!order){
+    return <SingleDisplaySkeleton  />
   }
 
   const handleSubmit=async()=>{
+
+     setIsLoading(true);
 
     try{
 
@@ -143,9 +147,26 @@ export default function OrderDetail() {
       fetchOrder()
     }
 
+    if(!res.success&&res.status==HttpStatus.OK){
+      
+      setState({
+        error: res.error,
+        fieldErrors: res.fieldErrors,
+      });
+    }
+
+     if(!res.success&&res.error){
+      
+      toast.error(res.error)
+    }
+
+
 
     }catch(error){
       console.log("error")
+      toast.error("internal error")
+    }finally{
+ setIsLoading(false);
     }
 
      
@@ -153,6 +174,8 @@ export default function OrderDetail() {
 
 
   return (
+    <>
+    {isLoading&&<BigLoader />}
     <div className="card max-w-2xl mx-auto">
       <h1 className="text-xl font-semibold mb-6">Order Details</h1>
 
@@ -316,5 +339,6 @@ export default function OrderDetail() {
 
       </div>
     </div>
+    </>
   );
 }
