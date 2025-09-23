@@ -1,8 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { FormState, OrderType } from "@/types/order_type";
+import { getOrderById } from "@/actions/findOrder";
+import { useSession } from "next-auth/react";
+import { updateOrder } from '@/actions/updateOrder';
+import { getAllUser } from '@/actions/userManagement';
+import { UserType } from '@/types/user_type';
 
 export default function OrderDetail() {
+
+
+    const params = useParams();
+  const orderId = params.id as string;
+
+
+
+
+    const [isLoading, setIsLoading] = useState(false);
+    const [initialLoading, setInitialLoading] = useState(true);
+
+    
+
   // Dummy data
   const dummyOrder = {
     id: 'ORD-12345',
@@ -18,26 +38,132 @@ export default function OrderDetail() {
     role: 'manager' // Change to 'user' to test non-manager view
   };
 
-  const [order, setOrder] = useState(dummyOrder);
+  const [order, setOrder] = useState<OrderType |null>(null);
   const [editingField, setEditingField] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
-  const isManager = dummyUser.role === 'manager';
 
-  const handleUpdate = (field: string, value: string) => {
-    setIsLoading(true);
+  const [state, setState] = useState<FormState>({});
+
+  const [allUser,setAllUser]=useState<UserType[]|null>(null)
+
+
+ 
+
+  // const isManager = dummyUser.role === 'manager';
+
+   const { data: session, status } = useSession();
+  
+  const isManager = session?.user?.role === "MANAGER";
+
+
+
+
+  const handleUpdate = (field: "title" | "description" | "priority"|"status"|"assignedToId", value: string) => {
+   console.log(field,value)
+   console.log(order)
+    setOrder(prev => prev ? { ...prev, [field]: value } : prev);
     
-    // Simulate API call delay
-    setTimeout(() => {
-      setOrder(prev => ({ ...prev, [field]: value }));
-      setEditingField(null);
-      setIsLoading(false);
-    }, 500);
   };
+
+  const fetchAllUsers=async()=>{
+    
+
+    const res=await getAllUser()
+
+
+    if(res.success&&res.data){
+      setAllUser(res.data)
+    }
+  }
+
+  console.log("manager status")
+  console.log(isManager)
+
+
+   const fetchOrder = async () => {
+      if (!orderId) return;
+      
+      try {
+        setInitialLoading(true);
+        const response = await getOrderById(orderId)
+
+        if(response.success&&response.data){
+        setOrder(response.data)
+        }
+
+      } catch (error) {
+        console.error('Error fetching order:', error);
+        // Handle error (show error message, redirect, etc.)
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
+
+
+  useEffect(() => {
+
+
+  fetchAllUsers()
+
+   
+    
+     
+    
+   
+
+    fetchOrder();
+  }, [orderId]);
+
+  if(!order){
+    return <></>
+  }
+
+  const handleSubmit=async()=>{
+
+    try{
+
+
+
+       const formData = new FormData();
+      formData.append('id', order.id);
+      formData.append('title', order.title);
+      formData.append('description', order.description);
+      formData.append('priority', order.priority);
+      formData.append('status', order.status);
+      if (order.assignedTo) {
+        formData.append('assignedTo', order.assignedTo.id);
+      }
+ console.log("going form dataaaaaaaaaaa")
+ console.log( order.assignedTo?.id)
+
+    const res=await updateOrder(formData)
+
+    if(res.success){
+      fetchOrder()
+    }
+
+
+    }catch(error){
+      console.log("error")
+    }
+
+     
+  }
+
 
   return (
     <div className="card max-w-2xl mx-auto">
       <h1 className="text-xl font-semibold mb-6">Order Details</h1>
+
+        {state.error && !state.fieldErrors && (
+        <div className="p-3 mb-4 text-sm text-red-600 bg-red-50 rounded-md">
+          {state.error}
+        </div>
+      )}
+
+
+
 
       <div className="space-y-6">
         {/* Title Field */}
@@ -45,7 +171,7 @@ export default function OrderDetail() {
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
             Title
           </label>
-          {editingField === 'title' ? (
+          
             <div className="flex gap-2">
               <input
                 type="text"
@@ -55,26 +181,14 @@ export default function OrderDetail() {
                 autoFocus
                 className="flex-1 px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-700 dark:text-white"
               />
-              <button
-                onClick={() => setEditingField(null)}
-                className="px-3 py-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-800 dark:hover:text-white"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <div 
-              onClick={() => !isLoading && setEditingField('title')}
-              className="group px-3 py-2 border border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-md cursor-pointer transition-colors"
-            >
-              <div className="flex justify-between items-center">
-                <span className="text-zinc-900 dark:text-white">{order.title}</span>
-                <span className="text-blue-600 text-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                  Edit
-                </span>
-              </div>
-            </div>
+
+                {state.fieldErrors?.title && (
+            <p className="mt-1 text-sm text-red-600">{state.fieldErrors.title[0]}</p>
           )}
+
+             
+            </div>
+          
         </div>
 
         {/* Description Field */}
@@ -82,7 +196,7 @@ export default function OrderDetail() {
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
             Description
           </label>
-          {editingField === 'description' ? (
+        
             <div className="space-y-2">
               <textarea
                 defaultValue={order.description}
@@ -91,30 +205,12 @@ export default function OrderDetail() {
                 rows={4}
                 className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-700 dark:text-white"
               />
-              <div className="flex gap-2 justify-end">
-                <button
-                  onClick={() => setEditingField(null)}
-                  className="px-4 py-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-800 dark:hover:text-white"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div 
-              onClick={() => !isLoading && setEditingField('description')}
-              className="group px-3 py-2 border border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-md cursor-pointer transition-colors"
-            >
-              <div className="flex justify-between items-start">
-                <p className="text-zinc-900 dark:text-white whitespace-pre-wrap">
-                  {order.description}
-                </p>
-                <span className="text-blue-600 text-sm opacity-0 group-hover:opacity-100 transition-opacity ml-4">
-                  Edit
-                </span>
-              </div>
-            </div>
+               {state.fieldErrors?.description && (
+            <p className="mt-1 text-sm text-red-600">{state.fieldErrors.description[0]}</p>
           )}
+              
+            </div>
+          
         </div>
 
         {/* Priority Field */}
@@ -122,46 +218,23 @@ export default function OrderDetail() {
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
             Priority
           </label>
-          {editingField === 'priority' ? (
+      
             <div className="flex gap-2">
               <select
-                defaultValue={order.priority}
+                value={order.priority}
                 onChange={(e) => handleUpdate('priority', e.target.value)}
                 autoFocus
                 className="flex-1 px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-700 dark:text-white"
               >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
+                <option value="LOW">LOW</option>
+                <option value="MED">MED</option>
+                <option value="URGENT">URGENT</option>
               </select>
-              <button
-                onClick={() => setEditingField(null)}
-                className="px-3 py-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-800 dark:hover:text-white"
-              >
-                Cancel
-              </button>
+
+             
+             
             </div>
-          ) : (
-            <div 
-              onClick={() => !isLoading && setEditingField('priority')}
-              className="group px-3 py-2 border border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-md cursor-pointer transition-colors"
-            >
-              <div className="flex justify-between items-center">
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  order.priority === 'low' ? 'bg-green-100 text-green-800' :
-                  order.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                  order.priority === 'high' ? 'bg-orange-100 text-orange-800' :
-                  'bg-red-100 text-red-800'
-                }`}>
-                  {order.priority.charAt(0).toUpperCase() + order.priority.slice(1)}
-                </span>
-                <span className="text-blue-600 text-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                  Edit
-                </span>
-              </div>
-            </div>
-          )}
+          
         </div>
 
         {/* Status Field - Managers only */}
@@ -186,23 +259,28 @@ export default function OrderDetail() {
 
         {/* Assigned To Field - Managers only */}
         {isManager && (
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
-              Assigned To
-            </label>
-            <select
-              value={order.assignedTo}
-              onChange={(e) => handleUpdate('assignedTo', e.target.value)}
-              disabled={isLoading}
-              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-700 dark:text-white disabled:opacity-50"
-            >
-              <option value="user1">John Doe</option>
-              <option value="user2">Jane Smith</option>
-              <option value="user3">Mike Johnson</option>
-              <option value="user4">Sarah Wilson</option>
-            </select>
-          </div>
-        )}
+  <div>
+    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+      Assigned To
+    </label>
+    <select
+      value={order.assignedTo?.id} // keep it empty if not assigned
+      onChange={(e) => handleUpdate("assignedToId", e.target.value)}
+      disabled={isLoading}
+      className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-700 dark:text-white disabled:opacity-50"
+    >
+      <option value="">-- Not assigned yet --</option>
+      {allUser?.map((user) => (
+        <option key={user.id} value={user.id}>
+          { user.email}
+        </option>
+      ))}
+    </select>
+  </div>
+)}
+
+
+
 
         {/* Read-only fields */}
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-200 dark:border-zinc-600">
@@ -216,9 +294,26 @@ export default function OrderDetail() {
             <label className="block text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               Created Date
             </label>
-            <p className="text-zinc-900 dark:text-white">{order.createdAt}</p>
+            <p className="text-zinc-900 dark:text-white"> {order.createdAt.toLocaleString('en-IN', {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })}</p>
           </div>
         </div>
+
+
+      
+       <button 
+       onClick={handleSubmit}
+  className="w-full py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+>
+  SAVE
+</button>
+
       </div>
     </div>
   );

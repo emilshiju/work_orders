@@ -6,16 +6,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createOrder } from "@/actions/createOrder";
 import Link from "next/link";
+import { FormState } from "@/types/order_type";
 
 
-interface FormState {
-  error?: string;
-  fieldErrors?: {
-    title?: string[];
-    description?: string[];
-  };
-  success?: boolean;
-}
+
 
 export default function OrderCreateForm() {
   const router = useRouter();
@@ -28,7 +22,7 @@ export default function OrderCreateForm() {
     const result = await createOrder(formData)
     
     if (result.success) {
-      setState({ success: true });
+      
       // Redirect or reset form
       router.push("/orders");
       router.refresh();

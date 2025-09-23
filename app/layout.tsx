@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { authOptions } from "@/lib/auth";
 import { getServerSession } from "next-auth";
 import { SignOut } from "@/components/signout";
+import { SessionProviderWrapper } from "@/components/SessionProviderWrapper";
 
 export const metadata = {
   title: "Pixel Image - Work Orders",
@@ -15,6 +16,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <SessionProviderWrapper>
         <header className="header-fixed text-white">
           <div className="container py-3 flex items-center justify-between">
             <div className="flex items-center gap-6">
@@ -51,6 +53,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </header>
 
         <main className="container py-6">{children}</main>
+        </SessionProviderWrapper>
       </body>
     </html>
   );
