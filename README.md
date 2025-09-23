@@ -1,12 +1,34 @@
-# Pixel Code Test Next.js Template — Tailwind v4 + NextAuth + Prisma
 
-## Quick start
-```bash
-npm i
-cp .env.example .env
-# set NEXTAUTH_SECRET
+# Work Orders
+
+# 🚀 Setup Instructions
+
+# 1. Clone the repository
+git clone <repo_url>
+
+# 2. Navigate to the project folder
+cd work_orders
+
+# 3. Install dependencies
+npm install
+
+
+
+# 4. Prepare the database
 npx prisma generate
 npx prisma migrate dev --name init
-npm run seed
+npx tsx prisma/seed.ts
+
+
+
+# 🚀 Usage Instructions
+
+# Development Mode
 npm run dev
-```
+
+# Production Mode
+# Step 1: Build the project
+npm run build
+
+# Step 2: Start the project
+npm run start

@@ -1,8 +1,5 @@
-
-
-
 // actions/updateOrder.ts
-'use server';
+"use server";
 
 import { updateOrderSchema } from "@/lib/validation/order";
 import { prisma } from "@/lib/prisma";
@@ -12,14 +9,14 @@ import { revalidatePath } from "next/cache";
 import { HttpStatus } from "@/types/statusCode";
 
 export async function updateOrder(formData: FormData) {
-
-  console.log("first",formData)
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return { success: false, error: "Not authenticated" ,status:HttpStatus.UNAUTHORIZED};
+    return {
+      success: false,
+      error: "Not authenticated",
+      status: HttpStatus.UNAUTHORIZED,
+    };
   }
-
-  console.log("second")
 
   const rawData = {
     id: formData.get("id"),
@@ -27,25 +24,25 @@ export async function updateOrder(formData: FormData) {
     description: formData.get("description"),
     priority: formData.get("priority"),
     status: formData.get("status"),
+    assignedTo: formData.get("assignedTo") ||null
   };
 
-  console.log("thirdd",rawData)
-
   // Validate with Zod
-  const validatedFields = updateOrderSchema.safeParse(rawData);
+  
 
-  console.log("valllllllllllllllllllllllllllllllllllllllllllllllll")
-console.log(validatedFields)
+  const validatedFields = updateOrderSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
     return {
       success: false,
       error: "Validation failed",
       fieldErrors: validatedFields.error.flatten().fieldErrors,
-      status:HttpStatus.OK
+      status: HttpStatus.OK,
     };
   }
 
+  console.log("data11111")
+  console.log(validatedFields.data)
 
   try {
     await prisma.workOrder.update({
@@ -60,13 +57,13 @@ console.log(validatedFields)
       },
     });
 
-    // revalidatePath("/orders");
-    // revalidatePath(`/orders/${validatedFields.data.id}`);
-    console.log("updateddddddddddddddddddddddddddddddddd")
-
-    return { success: true ,status:HttpStatus.OK};
+    return { success: true, status: HttpStatus.OK };
   } catch (error) {
     console.error("Error updating order:", error);
-    return { success: false, error: "Failed to update order" ,status:HttpStatus.INTERNAL_SERVER_ERROR};
+    return {
+      success: false,
+      error: "Failed to update order",
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    };
   }
 }

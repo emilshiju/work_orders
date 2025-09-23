@@ -5,12 +5,11 @@ import { OrderType } from "@/types/order_type";
 
 export async function getOrderById(id: string) {
   try {
-    const order:OrderType | null = await findOrderById(id);
+    const order: OrderType | null = await findOrderById(id);
 
     if (!order) {
       return { success: false, error: "Internal server error" };
     }
-    console.log(order)
 
     return { success: true, data: order };
   } catch (error) {
@@ -18,5 +17,3 @@ export async function getOrderById(id: string) {
     return { success: false, error: "Internal server error" };
   }
 }
-
-
