@@ -3,6 +3,7 @@
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { FilterOrderParams } from "@/types/filter_type";
+import { HttpStatus } from "@/types/statusCode";
 import { getServerSession } from "next-auth";
 
 export async function fetchAllOrder() {
@@ -29,6 +30,11 @@ export async function fetchAllOrder() {
 }
 
 export async function filterOrder(params: FilterOrderParams) {
+
+
+  try{
+
+
   const { search, status, priority, page = 1 } = params;
 
 
@@ -67,4 +73,11 @@ export async function filterOrder(params: FilterOrderParams) {
   const totalPages = Math.ceil(totalOrders / pageSize);
 
   return { success: true, data: orders, totalPages, currentPage: page };
+
+
+}catch(error){
+
+  return { success: false, error: "internal server error",status:HttpStatus.INTERNAL_SERVER_ERROR };
+
+}
 }

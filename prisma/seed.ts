@@ -18,6 +18,18 @@ async function main() {
       update: {},
       create: { email: 'user@example.com', name: 'User', role: 'USER', hashedPassword: hashed },
     }),
+     prisma.user.upsert({
+      where: { email: 'user2@example.com' },
+      update: {},
+      create: { email: 'user2@example.com', name: 'User_Two', role: 'USER', hashedPassword: hashed },
+    }),
+    prisma.user.upsert({
+      where: { email: 'user3@example.com' },
+      update: {},
+      create: { email: 'user3@example.com', name: 'User_Three', role: 'USER', hashedPassword: hashed },
+    }),
+
+
   ]);
 
   await prisma.workOrder.createMany({

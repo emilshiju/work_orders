@@ -8,6 +8,7 @@ import Link from "next/link";
 import { fetchAllOrder, filterOrder } from "@/actions/listOrder";
 import { OrderType } from "@/types/order_type";
 import { fi } from "zod/v4/locales";
+import toast from "react-hot-toast";
 
 export default  function OrdersPage() {
 
@@ -38,6 +39,10 @@ const applyFilter=async(page?: number)=>{
     setOrders(filtered.data)
     setCurrentPage(filtered.currentPage);
     setTotalPages(filtered.totalPages);
+  }
+
+  if(!filtered.success&&filtered.error){
+    toast.error(filtered.error)
   }
     
 

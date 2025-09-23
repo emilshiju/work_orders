@@ -41,8 +41,7 @@ export async function updateOrder(formData: FormData) {
     };
   }
 
-  console.log("data11111")
-  console.log(validatedFields.data)
+  
 
   try {
     await prisma.workOrder.update({
