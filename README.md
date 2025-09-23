@@ -1,8 +1,8 @@
-
 # Work Orders
 
-# 🚀 Setup Instructions
+### 🚀 Setup Instructions
 
+```bash
 # 1. Clone the repository
 git clone <repo_url>
 
@@ -12,16 +12,19 @@ cd work_orders
 # 3. Install dependencies
 npm install
 
-
-
 # 4. Prepare the database
 npx prisma generate
 npx prisma migrate dev --name init
 npx tsx prisma/seed.ts
 
 
+```
 
-# 🚀 Usage Instructions
+
+## 🚀 Usage Instructions
+
+```bash
+
 
 # Development Mode
 npm run dev
@@ -32,3 +35,5 @@ npm run build
 
 # Step 2: Start the project
 npm run start
+
+```
